@@ -5,6 +5,7 @@ import {
   CalendarClock,
   CheckCircle2,
   MapPin,
+  Recycle,
   Route as RouteIcon,
   Search,
   Share2,
@@ -32,13 +33,14 @@ import {
 import { useToast } from "@/components/ui/toast";
 import { useI18n } from "@/lib/i18n";
 import { useStore } from "@/lib/store";
+import { getImpactStats } from "@/lib/impact";
 import { transportTone } from "@/lib/labels";
 import { PLACES, findRouteDistance } from "@/lib/geo";
-import { formatDateTime, formatPEN, relativeTime } from "@/lib/utils";
+import { formatDateTime, formatNumber, formatPEN, relativeTime } from "@/lib/utils";
 import { useQueryValue } from "@/lib/use-query";
 import type { TransportRequest, TransportStatus } from "@/lib/types";
 
-const CARGO_OPTIONS = ["carga", "refrigerada", "pasajeros", "turismo", "mudanza"] as const;
+const CARGO_OPTIONS = ["carga", "refrigerada", "pasajeros", "turismo", "mudanza", "inversa"] as const;
 const STATUSES: TransportStatus[] = [
   "abierta",
   "con_ofertas",
@@ -145,6 +147,7 @@ export default function TransportPage() {
   const newQuery = useQueryValue("nueva");
 
   const session = state.session;
+  const impact = getImpactStats(state);
   const isDriver = Boolean(session?.roles.includes("transportista"));
   const myDriver = state.drivers.find((driver) => driver.name === session?.name);
 
@@ -362,9 +365,38 @@ export default function TransportPage() {
       </div>
 
       {tab === "shared" ? (
-        <InlineNotice tone="brand" title={t("transport.shared.title")}>
-          {t("transport.sharedHint")}
-        </InlineNotice>
+        <Card className="border-cyan-200 bg-cyan-50/50 p-4 dark:border-cyan-400/20 dark:bg-cyan-400/5">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div className="max-w-2xl">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-700 text-white">
+                  <Recycle aria-hidden="true" className="h-5 w-5" />
+                </span>
+                <h2 className="text-sm font-bold text-ink dark:text-white">{t("transport.reverse.title")}</h2>
+                <Badge tone="success">{t("transport.reverse.badge")}</Badge>
+                <Badge tone="info">{t("circular.shared")}</Badge>
+              </div>
+              <p className="mt-2 text-xs leading-relaxed text-muted dark:text-slate-300">
+                {t("transport.reverse.hint")}
+              </p>
+              <p className="mt-1 text-[0.65rem] text-muted dark:text-slate-400">{t("transport.sharedHint")}</p>
+            </div>
+            <div className="grid grid-cols-3 gap-2 sm:min-w-[300px]">
+              <div className="rounded-xl bg-white/80 p-2.5 text-center dark:bg-white/10">
+                <p className="text-lg font-bold tabular-nums text-ink dark:text-white">{formatNumber(impact.services)}</p>
+                <p className="text-[0.58rem] text-muted dark:text-slate-400">{t("impact.services")}</p>
+              </div>
+              <div className="rounded-xl bg-white/80 p-2.5 text-center dark:bg-white/10">
+                <p className="text-lg font-bold tabular-nums text-ink dark:text-white">{formatNumber(impact.kgRecovered)}</p>
+                <p className="text-[0.58rem] text-muted dark:text-slate-400">{t("impact.kg")}</p>
+              </div>
+              <div className="rounded-xl bg-white/80 p-2.5 text-center dark:bg-white/10">
+                <p className="text-lg font-bold tabular-nums text-ink dark:text-white">{formatNumber(impact.circularRoutes)}</p>
+                <p className="text-[0.58rem] text-muted dark:text-slate-400">{t("impact.circularRoutes")}</p>
+              </div>
+            </div>
+          </div>
+        </Card>
       ) : null}
 
       {filtered.length === 0 ? (

@@ -6,7 +6,9 @@ import {
   ArrowRight,
   BellRing,
   CloudRain,
+  Leaf,
   Megaphone,
+  Recycle,
   PackageCheck,
   Search,
   ShieldCheck,
@@ -28,10 +30,12 @@ import {
   StatCard
 } from "@/components/ui";
 import { RouteMap } from "@/components/app/route-map";
+import { SdgCards } from "@/components/app/sdg";
 import { useI18n } from "@/lib/i18n";
 import { useStore } from "@/lib/store";
+import { getImpactStats } from "@/lib/impact";
 import { incidentTone } from "@/lib/labels";
-import { cn, formatDate, relativeTime } from "@/lib/utils";
+import { cn, formatDate, formatNumber, relativeTime } from "@/lib/utils";
 import type { Role } from "@/lib/types";
 
 export default function DashboardPage() {
@@ -66,6 +70,10 @@ export default function DashboardPage() {
     (total, driver) => total + driver.docs.filter((doc) => doc.status === "pendiente").length,
     0
   );
+  const impact = getImpactStats(state);
+  const topProducts = [...state.products]
+    .sort((a, b) => b.quantity - a.quantity)
+    .slice(0, 4);
 
   const kpis =
     role === "transportista"
@@ -138,6 +146,55 @@ export default function DashboardPage() {
         </div>
         <p className="text-[0.68rem] text-muted dark:text-slate-400">{t("dashboard.roleHint", { role: t("role." + role) })}</p>
       </div>
+
+      <Card className="relative overflow-hidden border-brand-800 bg-brand-950 p-5 text-white">
+        <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-cyan-400/10 blur-2xl" aria-hidden="true" />
+        <div className="relative flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+          <div className="max-w-xl">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-cyan-400/15 text-cyan-300">
+                <Recycle aria-hidden="true" className="h-5 w-5" />
+              </span>
+              <p className="text-[0.62rem] font-semibold uppercase tracking-[0.16em] text-cyan-300/80">
+                {t("impact.title")}
+              </p>
+              <Badge tone="info">{t("common.demo")}</Badge>
+            </div>
+            <p className="mt-2 text-xs leading-relaxed text-brand-100/70">{t("impact.subtitle")}</p>
+            <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <div>
+                <p className="text-2xl font-bold tabular-nums">{formatNumber(impact.services)}</p>
+                <p className="text-[0.6rem] text-brand-200/60">{t("impact.services")}</p>
+              </div>
+              <div>
+                <p className="text-2xl font-bold tabular-nums">{formatNumber(impact.mypes)}</p>
+                <p className="text-[0.6rem] text-brand-200/60">{t("impact.mypes")}</p>
+              </div>
+              <div>
+                <p className="text-2xl font-bold tabular-nums">
+                  {formatNumber(impact.kgRecovered)} <span className="text-xs font-medium">kg</span>
+                </p>
+                <p className="text-[0.6rem] text-brand-200/60">{t("impact.kg")}</p>
+              </div>
+              <div>
+                <p className="text-2xl font-bold tabular-nums">
+                  {formatNumber(impact.co2Kg)} <span className="text-xs font-medium">kg</span>
+                </p>
+                <p className="text-[0.6rem] text-brand-200/60">{t("impact.co2")}</p>
+              </div>
+            </div>
+          </div>
+          <div className="flex shrink-0 flex-col gap-2 sm:flex-row lg:flex-col lg:items-end">
+            <p className="text-[0.62rem] text-brand-200/60">
+              {formatNumber(impact.circularRoutes)} {t("impact.circularRoutes")} · {formatNumber(impact.kmShared)} km
+            </p>
+            <ButtonLink href="/app/transporte" variant="secondary" size="sm" className="border-white/20 bg-white/10 text-white hover:bg-white/20 dark:border-white/20 dark:text-white">
+              <Leaf aria-hidden="true" className="h-3.5 w-3.5" />
+              {t("impact.viewCircular")}
+            </ButtonLink>
+          </div>
+        </div>
+      </Card>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {kpis.map((kpi) => (
@@ -216,7 +273,7 @@ export default function DashboardPage() {
 
         <Card className="flex flex-col">
           <CardHeader
-            title={t("dashboard.incidents")}
+            title={t("incidents.title")}
             hint={t("dashboard.incidentsHint")}
             action={<Badge tone="warning">{activeIncidents.length}</Badge>}
           />
@@ -346,6 +403,71 @@ export default function DashboardPage() {
           </ul>
         </Card>
       </div>
+
+      <div className="grid gap-4 xl:grid-cols-3">
+        <Card className="xl:col-span-2">
+          <CardHeader
+            title={t("circular.title")}
+            hint={t("circular.subtitle")}
+            action={<Badge tone="success">{t("state.demoData")}</Badge>}
+          />
+          <div className="grid gap-3 p-4 pt-2 sm:grid-cols-3">
+            {[
+              { label: t("circular.services"), value: formatNumber(impact.circularRoutes), icon: Recycle },
+              { label: t("circular.kg"), value: `${formatNumber(impact.kgRecovered)} kg`, icon: Leaf },
+              { label: t("circular.mypes"), value: formatNumber(impact.mypes), icon: Users }
+            ].map((item) => (
+              <div key={item.label} className="rounded-xl bg-slate-50 p-3 dark:bg-white/5">
+                <item.icon aria-hidden="true" className="h-4 w-4 text-brand-700 dark:text-brand-300" />
+                <p className="mt-2 text-lg font-bold tabular-nums text-ink dark:text-white">{item.value}</p>
+                <p className="text-[0.6rem] text-muted dark:text-slate-400">{item.label}</p>
+              </div>
+            ))}
+          </div>
+          <div className="flex flex-wrap gap-2 px-4 pb-4">
+            <Badge tone="brand">
+              <Recycle aria-hidden="true" className="h-3 w-3" />
+              {t("circular.reverse")}
+            </Badge>
+            <Badge tone="info">{t("circular.shared")}</Badge>
+            <ButtonLink href="/app/transporte" variant="ghost" size="sm" className="ml-auto">
+              {t("circular.link")}
+              <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
+            </ButtonLink>
+          </div>
+        </Card>
+
+        <Card>
+          <CardHeader
+            title={t("dashboard.topProducts")}
+            hint={t("dashboard.topProductsHint")}
+            action={
+              <Link href="/app/mercado" className="text-[0.68rem] font-semibold text-brand-700 hover:underline dark:text-brand-300">
+                {t("action.viewAll")}
+              </Link>
+            }
+          />
+          <ul className="mt-2 divide-y divide-line px-4 dark:divide-white/10">
+            {topProducts.map((product) => (
+              <li key={product.id} className="flex items-center gap-2.5 py-2.5">
+                <span aria-hidden="true" className="text-lg">{product.emoji}</span>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[0.68rem] font-semibold text-ink dark:text-white">{product.title}</p>
+                  <p className="truncate text-[0.6rem] text-muted dark:text-slate-400">{product.producer}</p>
+                </div>
+                <div className="text-right">
+                  <p className="text-[0.65rem] font-bold text-ink dark:text-slate-100">
+                    {product.quantity.toLocaleString("es-PE")}
+                  </p>
+                  <p className="text-[0.58rem] text-muted dark:text-slate-400">{product.unit}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      </div>
+
+      <SdgCards />
 
       <Card className="flex flex-col items-start justify-between gap-4 border-brand-200 bg-brand-50 p-5 dark:border-brand-500/20 dark:bg-brand-500/10 sm:flex-row sm:items-center">
         <div className="flex items-start gap-3">

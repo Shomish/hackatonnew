@@ -3,12 +3,15 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
+  ArrowRight,
   Building2,
   CalendarCheck,
   CheckCircle2,
   Filter,
+  Leaf,
   MapPin,
   MessageSquare,
+  Recycle,
   Search,
   ShieldCheck,
   Star,
@@ -18,6 +21,7 @@ import {
   Avatar,
   Badge,
   Button,
+  ButtonLink,
   Card,
   EmptyState,
   InlineNotice,
@@ -34,7 +38,9 @@ import {
 import { useToast } from "@/components/ui/toast";
 import { useI18n } from "@/lib/i18n";
 import { useStore, driverLevelLabel } from "@/lib/store";
-import { formatPEN, relativeTime } from "@/lib/utils";
+import { getImpactStats } from "@/lib/impact";
+import { SdgBadges } from "@/components/app/sdg";
+import { formatNumber, formatPEN, relativeTime } from "@/lib/utils";
 import type { Driver, Provider, SectorId } from "@/lib/types";
 
 type Selection = { kind: "driver" | "provider"; id: string } | null;
@@ -53,6 +59,7 @@ export default function ProvidersPage() {
   const [availableOnly, setAvailableOnly] = useState(false);
   const [sort, setSort] = useState<SortKey>("rating");
   const [selection, setSelection] = useState<Selection>(null);
+  const impact = getImpactStats(state);
 
   const selectedDriver =
     selection?.kind === "driver" ? state.drivers.find((driver) => driver.id === selection.id) ?? null : null;
@@ -131,6 +138,61 @@ export default function ProvidersPage() {
         subtitle={t("providers.subtitle")}
         actions={<Badge tone="brand">{t("state.demoData")}</Badge>}
       />
+
+      <Card className="border-cyan-200 bg-cyan-50/50 p-4 dark:border-cyan-400/20 dark:bg-cyan-400/5">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+          <div className="max-w-2xl">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-700 text-white">
+                <Recycle aria-hidden="true" className="h-5 w-5" />
+              </span>
+              <h2 className="text-sm font-bold text-ink dark:text-white">{t("circular.title")}</h2>
+              <Badge tone="success">{t("state.demoData")}</Badge>
+            </div>
+            <p className="mt-2 text-xs leading-relaxed text-muted dark:text-slate-300">
+              {t("circular.subtitle")}
+            </p>
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              <Badge tone="brand">
+                <Recycle aria-hidden="true" className="h-3 w-3" />
+                {t("circular.reverse")}
+              </Badge>
+              <Badge tone="info">{t("circular.shared")}</Badge>
+              <SdgBadges />
+            </div>
+          </div>
+          <div className="grid grid-cols-3 gap-2 lg:min-w-[330px]">
+            <div className="rounded-xl bg-white/80 p-2.5 text-center dark:bg-white/10">
+              <p className="text-lg font-bold tabular-nums text-ink dark:text-white">
+                {formatNumber(impact.services)}
+              </p>
+              <p className="text-[0.58rem] text-muted dark:text-slate-400">{t("impact.services")}</p>
+            </div>
+            <div className="rounded-xl bg-white/80 p-2.5 text-center dark:bg-white/10">
+              <p className="text-lg font-bold tabular-nums text-ink dark:text-white">
+                {formatNumber(impact.kgRecovered)}
+              </p>
+              <p className="text-[0.58rem] text-muted dark:text-slate-400">{t("impact.kg")}</p>
+            </div>
+            <div className="rounded-xl bg-white/80 p-2.5 text-center dark:bg-white/10">
+              <p className="text-lg font-bold tabular-nums text-ink dark:text-white">
+                {formatNumber(impact.mypes)}
+              </p>
+              <p className="text-[0.58rem] text-muted dark:text-slate-400">{t("impact.mypes")}</p>
+            </div>
+          </div>
+        </div>
+        <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-cyan-200/60 pt-3 dark:border-cyan-400/10">
+          <p className="text-[0.65rem] text-muted dark:text-slate-400">
+            {t("circular.reverseHint")} {t("circular.note")}
+          </p>
+          <ButtonLink href="/app/transporte" variant="secondary" size="sm" className="ml-auto">
+            <Leaf aria-hidden="true" className="h-3.5 w-3.5" />
+            {t("circular.link")}
+            <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
+          </ButtonLink>
+        </div>
+      </Card>
 
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <Tabs

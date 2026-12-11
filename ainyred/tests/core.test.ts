@@ -5,6 +5,7 @@ import { createDemoState } from "../src/lib/demo-data";
 import { incidentMapColor } from "../src/lib/labels";
 import { incidentCompleteness } from "../src/lib/incidents";
 import { DEMO_PASSWORD, verifyPassword } from "../src/lib/auth";
+import { getImpactStats } from "../src/lib/impact";
 import es from "../src/lib/i18n/es";
 import en from "../src/lib/i18n/en";
 import qu from "../src/lib/i18n/qu";
@@ -121,6 +122,18 @@ describe("incident completeness", () => {
     expect(result.missing).toContain("incidents.photo");
     expect(result.missing).toContain("incidents.confirmComplete");
     expect(result.missing).toContain("incidents.description");
+  });
+});
+
+describe("cumulative impact", () => {
+  it("shows a positive baseline plus current activity", () => {
+    const state = createDemoState();
+    const impact = getImpactStats(state);
+    expect(impact.services).toBeGreaterThanOrEqual(100);
+    expect(impact.mypes).toBeGreaterThan(0);
+    expect(impact.kgRecovered).toBeGreaterThan(0);
+    expect(impact.co2Kg).toBeGreaterThan(0);
+    expect(impact.circularRoutes).toBeGreaterThan(0);
   });
 });
 

@@ -38,6 +38,8 @@ Ecosistema digital multisectorial para la comunicación, coordinación logístic
 | Checkout demo con Yape, Plin, Interbank, BCP, BBVA, Scotiabank, Mercado Pago, Culqi y tarjeta | ✅ (simulado) |
 | Red de productos: nodos, proveedores, distancias km y barras de cantidades | ✅ |
 | Notificaciones de nuevas incidencias con sonido y aviso del sistema opcional | ✅ |
+| Impacto acumulado, economía circular y logística inversa/colaborativa | ✅ |
+| Referencias visuales ODS 13, 17 y 2 | ✅ (visual) |
 | Base de datos Supabase + PostGIS + RLS (SQL) | ✅ (esquema listo) |
 | PWA instalable (manifest + service worker en producción) | ✅ |
 | Backend Supabase conectado al frontend | ⏳ adaptador local en Fase 1 |
@@ -121,7 +123,7 @@ Los datos demo incluyen 50 MYPE adicionales, 20 transportistas, 30 proveedores, 
 | `/app/mapa` | Capas, fuentes, leyenda, alertas, detalle de incidencias |
 | `/app/comunicacion` | Chat directo/grupal/pedido, offline, ubicación, emergencia |
 | `/app/transporte` | Solicitudes, ofertas, contraofertas, entregas, compartido |
-| `/app/incidencias` | Reporte, filtros, validación, denuncias |
+| `/app/incidencias` | Resiliencia climática: reporte de riesgos, filtros, validación y denuncias |
 | `/app/proveedores` | Transportistas y proveedores, niveles, documentos |
 | `/app/mercado` | Catálogo, necesidades, publicación |
 | `/app/nodos` | Mapa de red de productos, proveedores, distancias y cantidades ofertadas |
@@ -322,7 +324,7 @@ Moneda: **PEN (S/)** · Zona horaria: **America/Lima** · Idioma por defecto: **
 npm test
 ```
 
-Cobertura actual (18 pruebas): volúmenes del dataset demo, licitaciones/RNP/empresas y pagos, coherencia de sectores y niveles, distancias, colores de estados, exportación CSV, paridad de traducciones ES/EN, verificación PBKDF2 de las credenciales demo y cálculo de completitud de incidencias. Las pruebas de integración contra Supabase quedan para la siguiente fase.
+Cobertura actual (19 pruebas): volúmenes del dataset demo, licitaciones/RNP/empresas, impacto acumulado y pagos, coherencia de sectores y niveles, distancias, colores de estados, exportación CSV, paridad de traducciones ES/EN, verificación PBKDF2 de las credenciales demo y cálculo de completitud de incidencias. Las pruebas de integración contra Supabase quedan para la siguiente fase.
 
 ---
 

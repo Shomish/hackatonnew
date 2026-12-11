@@ -6,7 +6,7 @@ const BASE = process.env.BASE_URL ?? "http://localhost:3100";
 const routes = [
   ["/app", "Panel empresarial"],
   ["/app/mapa", "Mapa satelital y monitoreo climático"],
-  ["/app/incidencias", "Incidencias viales"],
+  ["/app/incidencias", "Resiliencia climática"],
   ["/app/transporte", "Transporte y logística"],
   ["/app/comunicacion", "Comunicación inteligente"],
   ["/app/proveedores", "Directorio de proveedores"],
